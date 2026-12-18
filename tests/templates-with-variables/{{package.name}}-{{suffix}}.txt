@@ -1,0 +1,1 @@
+{{ package.vendor }} {{ representation.client.baseUrl }} {{ suffix }}

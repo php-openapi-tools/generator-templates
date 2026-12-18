@@ -80,13 +80,13 @@ foreach (new Templates()->generate($package, $representation->namespace($package
 }
 ```
 
-Template output is emitted with `File::DO_NOT_LOAD_ON_WRITE`, because generated files are usually non-PHP assets such as `composer.json` or `README.md`.
+[`Templates`](src/Templates.php) emits every file with [`File::DO_NOT_LOAD_ON_WRITE`](https://github.com/php-openapi-tools/utils), because templates tend to produce non-PHP assets such as `composer.json` or `README.md`.
 
 ## Template directory
 
 Point `Package\Templates::$dir` at a directory on disk. `Templates` recursively walks every file beneath that directory (skipping `.` and `..`) and emits one generated file per template file.
 
-Both the **relative output path** and the **file contents** are rendered through [Twig](https://twig.symfony.com/) via [`wyrihaximus/simple-twig`](https://github.com/WyriHaximus/simple-twig). That means template file names can contain Twig expressions, so output paths can depend on package data:
+[`Templates`](src/Templates.php) renders both the **relative output path** and the **file contents** with [Twig](https://twig.symfony.com/) through [`wyrihaximus/simple-twig`](https://github.com/WyriHaximus/php-simple-twig). That means template file names can contain Twig expressions, so output paths can depend on package data:
 
 ```
 templates/
@@ -106,7 +106,7 @@ Every template receives at least these Twig variables:
 | `package` | `Package` | Full package configuration (metadata, namespaces, QA settings, destination, and so on) |
 | `representation` | `Representation\Namespaced\Representation` | Namespaced OpenAPI representation for the current package |
 
-Additional variables can be supplied through `Package\Templates::$variables`. Those entries are merged into the Twig context before rendering.
+[`Package\Templates::$variables`](https://github.com/php-openapi-tools/configuration) supplies extra variables, and [`Templates`](src/Templates.php) merges them into the Twig context before rendering.
 
 ### `package`
 
@@ -120,7 +120,7 @@ Common `package` fields used in templates:
 | `package.metadata.description` | Package description |
 | `package.namespace.source` | Source PSR-4 namespace |
 | `package.namespace.test` | Test PSR-4 namespace |
-| `package.qa.phpstan.enabled` | Whether PHPStan is enabled for the generated package |
+| `package.qa.phpstan.enabled` | Whether the generated package uses PHPStan |
 | `package.qa.phpstan.configFilePath` | Path to the PHPStan config included from `composer.json` |
 
 See [`openapi-tools/contract`](https://github.com/php-openapi-tools/contract) `Package` for the full property list.
@@ -164,13 +164,13 @@ Templates can iterate over those values with standard Twig syntax:
 
 This repository includes example templates under [`tests/templates/`](tests/templates/) that generate:
 
-| Output file | Template behaviour |
+| Output file | Template content |
 | --- | --- |
 | `.editorconfig` | Copied verbatim (no Twig expressions) |
 | `composer.json` | Package name, description, PSR-4 namespaces, optional PHPStan `extra`, and custom dependency lists |
-| `README.md` | Badges, package metadata, and per-operation usage examples from `representation.client.paths` |
+| `README.md` | Package metadata and per-operation usage examples from `representation.client.paths` |
 
-The [`TemplatesTest`](tests/TemplatesTest.php) asserts that all three files are generated and that Twig expressions are resolved against the GitHub API fixture from [`openapi-tools/test-data`](https://github.com/php-openapi-tools/test-data).
+The [`TemplatesTest`](tests/TemplatesTest.php) asserts that [`Templates`](src/Templates.php) generates all three files and resolves their Twig expressions against the GitHub API fixture from [`openapi-tools/test-data`](https://github.com/php-openapi-tools/test-data).
 
 A minimal `composer.json` fragment:
 
@@ -209,14 +209,16 @@ make unit-testing
 
 ## Contributing
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
+Please see [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
 
 ## License
 
 The MIT License (MIT)
 
-Copyright (c) 2026 Cees-Jan Kiewiet
+Copyright © 2026 Cees-Jan Kiewiet
 
+<!-- vale proselint.CurlyQuotes = NO -->
+<!-- vale write-good = NO -->
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -227,6 +229,7 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
+<!-- vale neighbor.AllCapsProse = NO -->
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -234,3 +237,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+<!-- vale neighbor.AllCapsProse = yes -->
+<!-- vale write-good = yes -->
+<!-- vale proselint.CurlyQuotes = yes -->
